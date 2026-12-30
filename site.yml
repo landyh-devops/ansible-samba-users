@@ -1,0 +1,10 @@
+---
+# Installe et met à jour Samba, puis crée les utilisateurs et leurs groupes
+- name: Serveur de fichiers Samba
+  hosts: fileservers
+  become: true
+  vars_files:
+    - users.yml
+  roles:
+    - samba
+    - samba_users

@@ -1,0 +1,11 @@
+---
+samba_workgroup: WORKGROUP
+samba_server_string: "Serveur de fichiers"
+# Un partage par groupe : seul le groupe concerné y a accès
+samba_shares:
+  - name: comptabilite
+    path: /srv/samba/comptabilite
+    group: comptabilite
+  - name: technique
+    path: /srv/samba/technique
+    group: technique

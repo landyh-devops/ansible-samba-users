@@ -1,0 +1,5 @@
+---
+- name: Redémarrer smbd
+  ansible.builtin.service:
+    name: smbd
+    state: restarted

@@ -1,0 +1,6 @@
+---
+# EXEMPLE NON RÉEL. Copier en vault.yml puis chiffrer :
+#   ansible-vault encrypt group_vars/all/vault.yml
+vault_samba_passwords:
+  rakoto: CHANGE_ME
+  rabe: CHANGE_ME

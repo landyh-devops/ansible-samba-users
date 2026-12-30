@@ -1,0 +1,17 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installer ansible et ansible-lint
+        run: pip install ansible ansible-lint
+      - name: Préparer les fichiers d'exemple
+        run: |
+          cp inventory.example.ini inventory.ini
+          cp group_vars/all/vault.example.yml group_vars/all/vault.yml
+      - name: Vérifier la syntaxe du playbook
+        run: ansible-playbook site.yml --syntax-check
+      - name: ansible-lint
+        run: ansible-lint site.yml

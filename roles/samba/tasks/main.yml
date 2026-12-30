@@ -1,0 +1,38 @@
+---
+- name: Installer ou mettre à jour Samba
+  ansible.builtin.apt:
+    name: "{{ samba_packages }}"
+    state: latest          # met aussi à jour Samba si une nouvelle version existe
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Créer les groupes des partages
+  ansible.builtin.group:
+    name: "{{ item.group }}"
+    state: present
+  loop: "{{ samba_shares }}"
+
+- name: Créer les dossiers partagés
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: root
+    group: "{{ item.group }}"
+    mode: "2770"           # le bit setgid garde le groupe sur les nouveaux fichiers
+  loop: "{{ samba_shares }}"
+
+- name: Déployer smb.conf
+  ansible.builtin.template:
+    src: smb.conf.j2
+    dest: /etc/samba/smb.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: testparm -s %s
+  notify: Redémarrer smbd
+
+- name: Démarrer smbd au boot
+  ansible.builtin.service:
+    name: smbd
+    state: started
+    enabled: true

@@ -1,0 +1,40 @@
+---
+- name: Créer les groupes des utilisateurs
+  ansible.builtin.group:
+    name: "{{ item.group }}"
+    state: present
+  loop: "{{ samba_users }}"
+  loop_control:
+    label: "{{ item.group }}"
+
+- name: Créer les utilisateurs Linux (sans connexion shell)
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    group: "{{ item.group }}"
+    shell: /usr/sbin/nologin
+    create_home: false
+    password: "{{ item.password | password_hash('sha512') }}"
+    update_password: on_create   # idempotent : le mot de passe n'est défini qu'à la création
+  loop: "{{ samba_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+  no_log: true
+
+- name: Lister les utilisateurs Samba existants
+  ansible.builtin.command: pdbedit -L
+  register: samba_existing
+  changed_when: false
+
+- name: Créer les utilisateurs Samba manquants
+  ansible.builtin.shell: |
+    set -o pipefail
+    printf '%s\n%s\n' "$PASS" "$PASS" | smbpasswd -s -a "{{ item.name }}"
+  args:
+    executable: /bin/bash
+  environment:
+    PASS: "{{ item.password }}"     # le mot de passe ne passe pas en argument visible
+  loop: "{{ samba_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.name not in (samba_existing.stdout_lines | map('split', ':') | map('first') | list)
+  no_log: true

@@ -1,0 +1,9 @@
+---
+# Utilisateurs à créer. Les mots de passe viennent du fichier chiffré (Ansible Vault).
+samba_users:
+  - name: rakoto
+    group: comptabilite
+    password: "{{ vault_samba_passwords.rakoto }}"
+  - name: rabe
+    group: technique
+    password: "{{ vault_samba_passwords.rabe }}"
